@@ -1,6 +1,8 @@
 # Handoff: ProQuest EBC batch removal
 
-**State as of 2026-11-25.** Handed from the maintainer to the cataloger mid-job.
+**State as of 2026-12-01: the delete is done and verified, and the report has
+been produced.** Only the clean-up (step 5) is left, after the requester signs
+off. The job was handed from the maintainer to the cataloger on 2026-11-25.
 Placeholders follow [`CLAUDE.md`](../../CLAUDE.md#never-publish-real-site-identifiers):
 `CATALOGER` is the account that created the batch, `HZUSER` your Horizon login,
 `LOC` the location code, and `ILSSERVER`/`ILSDB` the database. **The real
@@ -23,11 +25,17 @@ Central record: `bib#`, the EBC number from the `035`, and the `590`s.
 | --- | --- |
 | 1a: who created the batch | One account, `CATALOGER`: 2,470 records that day, **all** with a ProQuest 590. Another account created 17 records that day, none with ProQuest, so they are untouched. |
 | 1b / 1c: the list and count gate | **2,470** bibs; 2,470 have an EBC 035; 0 do not; **2,470 items** (one per bib). |
-| 1d: cataloger review list | 2,470 rows with title, EBC number and 590. Sent for review on 2026-11-25. **Awaiting sign-off.** |
+| 1d: cataloger review list | 2,470 rows with title, EBC number and 590. Sent for review on 2026-11-25; signed off. |
 | 4a: baseline before the delete | EBC 035 + ProQuest 590: **256,688** · EBC 035 only: **1** · ProQuest 590 but no EBC: **49,472** |
 | Dry run (`-WhatIfOnly`) | Passed: location valid, count matched 2,470. The step-3 warning is explained below. |
 | Reference copies | `PQ_EBC_20261026_bak_bib` (94,009 rows), `_bak_bibctl`, `_bak_title`, `_bak_item` (2,470 each). Created 2026-11-25 15:12. |
 | Long-field check | No record in the batch has its ProQuest 590 only in `bib_longtext`, so the selection misses nothing. The queries now read long fields too. |
+| Delete list rebuilt | `PQ_EBC_20261026_DeleteList` recreated by the trial run on 2026-12-01 at 14:46: 2,470 rows. |
+| Trial and full delete | Run by the cataloger on 2026-12-01, both commands. Completed without errors. |
+| Step 3: verify | Bibs left: **0** · items left: **0** |
+| 1c re-run | `bibs` **0** |
+| 4a: after the delete | EBC 035 + ProQuest 590: **254,218** · EBC 035 only: **1** · ProQuest 590 but no EBC: **49,472**. Exactly as expected: 2,470 fewer, nothing else changed. |
+| 4b: the final report | **254,219** rows saved to `excel reports\ebc-remaining-records.csv` (local, not committed). |
 
 **The step-3 warning ("filter has never excluded anything")** is expected. The
 creating account is a replacement account, first used in September 2026, and
@@ -46,6 +54,10 @@ has nothing to exclude. The delete is still exactly what was asked for.
    Do they want those listed separately?
 
 ## Next steps
+
+Steps 1–4 are **done** (see the table above). They are kept as the record of
+how the job was run, and as the pattern for any follow-up run on another
+`-CreateDate`. Only step 5 is open.
 
 ### 1. Cataloger sign-off on the review list
 
@@ -106,3 +118,32 @@ Expect **254,219** rows. One row per bib: `bib#`, `EBC_035`, `590_fields`.
 After the requester signs off, the maintainer drops `PQ_EBC_20261026_DeleteList`
 and the four `PQ_EBC_20261026_bak_*` tables. Your access is read-only, so you
 cannot drop them.
+
+These five tables are everything the job created: an inventory on 2026-12-01
+found no other objects named for it and nothing that references them. The
+list table's primary key goes with the table. **Dropping the `_bak_` tables
+removes the only quick way to restore the deleted records**, so do it only once
+nobody needs them back.
+
+Run in SSMS against `ILSDB`, as a login allowed to drop tables:
+
+```sql
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF OBJECT_ID('dbo.PQ_EBC_20261026_DeleteList', 'U') IS NOT NULL DROP TABLE dbo.PQ_EBC_20261026_DeleteList;
+IF OBJECT_ID('dbo.PQ_EBC_20261026_bak_bib',    'U') IS NOT NULL DROP TABLE dbo.PQ_EBC_20261026_bak_bib;
+IF OBJECT_ID('dbo.PQ_EBC_20261026_bak_bibctl', 'U') IS NOT NULL DROP TABLE dbo.PQ_EBC_20261026_bak_bibctl;
+IF OBJECT_ID('dbo.PQ_EBC_20261026_bak_title',  'U') IS NOT NULL DROP TABLE dbo.PQ_EBC_20261026_bak_title;
+IF OBJECT_ID('dbo.PQ_EBC_20261026_bak_item',   'U') IS NOT NULL DROP TABLE dbo.PQ_EBC_20261026_bak_item;
+
+SELECT name, type_desc
+FROM sys.objects
+WHERE name LIKE '%PQ[_]EBC[_]20261026%';   -- expect 0 rows
+
+-- 0 rows: run COMMIT TRANSACTION;
+-- anything else: run ROLLBACK TRANSACTION; and find out why
+```
+
+Run the commit or rollback straight away: an open transaction holds locks until
+it ends.
