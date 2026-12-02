@@ -1,6 +1,6 @@
 # Site profile (generated)
 
-Measured **2026-10-19** by `tools/Get-SiteProfile.ps1` against this site's live
+Measured **2026-12-02** by `tools/Get-SiteProfile.ps1` against this site's live
 Horizon database. **Do not hand-edit** - re-run the script instead.
 
 Everything on this page varies between Horizon sites. The rest of the
@@ -55,15 +55,26 @@ Use `CASE` for `IIF`, `+` for `CONCAT`, `TOP` for `OFFSET/FETCH`, and ship a
 second detail query (one row per tag) instead of aggregating note text into
 one cell.
 
+> **`FOR XML PATH` runs, but read the caveat before aggregating MARC text.**
+>
+> It does not fail on the `CHAR(31)`/`CHAR(30)` delimiters in `bib.text` - it
+> **entitizes** them. They come back as `&#x1F;` and `&#x1E;`, so an aggregate
+> built this way holds entity references where the delimiters were and needs
+> un-escaping before the value means anything.
+>
+> Measured, not assumed: on SQL Server 2014 at compatibility level 120 this
+> succeeds on a literal `CHAR(31)` and on real `bib.text`. Earlier versions of
+> this toolkit asserted that it throws. That was wrong.
+
 ## Size
 
 | Measure | Count |
 | --- | ---: |
-| Tables | 931 |
+| Tables | 943 |
 | Views | 433 |
-| Columns (tables and views) | 13953 |
+| Columns (tables and views) | 14130 |
 | Declared foreign keys | 139 (166 columns) |
-| Tables with no unique index | 242 |
+| Tables with no unique index | 254 |
 
 A table with no unique index has **no stated grain**: nothing constrains it to
 one row per key, so treat every join to it as a fan-out risk.
@@ -93,14 +104,14 @@ The declared primary keys, in full:
 
 ## Integer date columns
 
-**941 `smallint` date columns across 294 objects**, with **225** paired
+**943 `smallint` date columns across 295 objects**, with **227** paired
 `_time` columns. These hold a **day count**, not a SQL `date`.
 
 ### Epoch
 
-> **Epoch: `1970-01-01` - VERIFIED 2026-10-19.**
+> **Epoch: `1970-01-01` - VERIFIED 2026-12-02.**
 >
-> Verified. Under 1970-01-01, 0 of 6616 records (0%) land on a weekend; every other candidate epoch from -3 to +3 days scores worse.
+> Verified. Under 1970-01-01, 0 of 13104 records (0%) land on a weekend; every other candidate epoch from -3 to +3 days scores worse.
 
 Write date predicates against that anchor, which is what every example in this
 repository assumes:
@@ -110,26 +121,55 @@ WHERE bc.create_date = DATEDIFF(day, '1970-01-01', '2026-08-25')
 ```
 
 <details>
-<summary>Evidence: bib records created per day, last 28 days</summary>
+<summary>Evidence: bib records created per day, last 90 days</summary>
 
 | Day number | Decodes to (1970-01-01) | Weekday | Bibs created |
 | ---: | --- | --- | ---: |
+| 20699 | 2026-09-03 | Thursday | 4 |
+| 20704 | 2026-09-08 | Tuesday | 21 |
+| 20705 | 2026-09-09 | Wednesday | 7 |
+| 20706 | 2026-09-10 | Thursday | 13 |
+| 20707 | 2026-09-11 | Friday | 2420 |
+| 20710 | 2026-09-14 | Monday | 5 |
+| 20711 | 2026-09-15 | Tuesday | 3787 |
+| 20712 | 2026-09-16 | Wednesday | 16 |
 | 20717 | 2026-09-21 | Monday | 5 |
 | 20718 | 2026-09-22 | Tuesday | 9 |
 | 20719 | 2026-09-23 | Wednesday | 15 |
 | 20720 | 2026-09-24 | Thursday | 16 |
 | 20724 | 2026-09-28 | Monday | 8 |
 | 20725 | 2026-09-29 | Tuesday | 4 |
-| 20726 | 2026-09-30 | Wednesday | 3193 |
+| 20726 | 2026-09-30 | Wednesday | 3192 |
 | 20728 | 2026-10-02 | Friday | 1968 |
 | 20731 | 2026-10-05 | Monday | 21 |
 | 20732 | 2026-10-06 | Tuesday | 10 |
-| 20735 | 2026-10-09 | Friday | 1334 |
-| 20738 | 2026-10-12 | Monday | 12 |
+| 20735 | 2026-10-09 | Friday | 1333 |
+| 20738 | 2026-10-12 | Monday | 10 |
 | 20739 | 2026-10-13 | Tuesday | 12 |
 | 20740 | 2026-10-14 | Wednesday | 2 |
 | 20741 | 2026-10-15 | Thursday | 5 |
-| 20745 | 2026-10-19 | Monday | 2 |
+| 20745 | 2026-10-19 | Monday | 4 |
+| 20746 | 2026-10-20 | Tuesday | 25 |
+| 20747 | 2026-10-21 | Wednesday | 20 |
+| 20748 | 2026-10-22 | Thursday | 22 |
+| 20752 | 2026-10-26 | Monday | 17 |
+| 20753 | 2026-10-27 | Tuesday | 2 |
+| 20754 | 2026-10-28 | Wednesday | 13 |
+| 20755 | 2026-10-29 | Thursday | 1 |
+| 20759 | 2026-11-02 | Monday | 1 |
+| 20760 | 2026-11-03 | Tuesday | 11 |
+| 20761 | 2026-11-04 | Wednesday | 8 |
+| 20762 | 2026-11-05 | Thursday | 11 |
+| 20766 | 2026-11-09 | Monday | 1 |
+| 20767 | 2026-11-10 | Tuesday | 7 |
+| 20768 | 2026-11-11 | Wednesday | 6 |
+| 20774 | 2026-11-17 | Tuesday | 7 |
+| 20775 | 2026-11-18 | Wednesday | 1 |
+| 20780 | 2026-11-23 | Monday | 26 |
+| 20781 | 2026-11-24 | Tuesday | 4 |
+| 20782 | 2026-11-25 | Wednesday | 4 |
+| 20787 | 2026-11-30 | Monday | 28 |
+| 20788 | 2026-12-01 | Tuesday | 2 |
 
 Days with no cataloguing are absent rather than zero. The epoch is right when
 the bold weekend rows are the ones missing.
@@ -150,26 +190,26 @@ column's *role*; the base type tells you how it *behaves*. Top 20 by use:
 
 | Declared type | Base type | Bytes | Uses |
 | --- | --- | ---: | ---: |
-| `code_type` | `varchar` | 7 | 1818 |
-| `zero_bit` | `bit` | 1 | 916 |
+| `code_type` | `varchar` | 7 | 1828 |
+| `zero_bit` | `bit` | 1 | 946 |
 | `null_string` | `varchar` | 80 | 657 |
-| `name_string` | `varchar` | 30 | 483 |
-| `null_string_mlui` | `varchar` | 255 | 450 |
-| `enum_type` | `tinyint` | 1 | 367 |
+| `name_string` | `varchar` | 30 | 500 |
+| `null_string_mlui` | `varchar` | 255 | 456 |
+| `enum_type` | `tinyint` | 1 | 376 |
 | `zero_int` | `int` | 4 | 268 |
 | `ord_type` | `tinyint` | 1 | 156 |
-| `key#` | `int` | 4 | 92 |
+| `key#` | `int` | 4 | 108 |
 | `reconst_type` | `varchar` | 250 | 80 |
 | `processed_type` | `varchar` | 250 | 75 |
-| `zero_money` | `money` | 8 | 54 |
+| `zero_money` | `money` | 8 | 55 |
+| `long_string` | `varchar` | 255 | 39 |
 | `zero_smallint` | `smallint` | 2 | 31 |
-| `long_string` | `varchar` | 255 | 28 |
 | `tag_type` | `varchar` | 5 | 28 |
 | `tagord_type` | `int` | 4 | 21 |
 | `name_string_mlui` | `varchar` | 100 | 19 |
 | `entry_code` | `varchar` | 30 | 9 |
+| `one_bit` | `bit` | 1 | 7 |
 | `ord_type_255` | `tinyint` | 1 | 6 |
-| `one_bit` | `bit` | 1 | 6 |
 
 `code_type` is the strongest signal in the schema: such a column almost always
 joins to a same-named lookup table (`item.collection` to `collection.collection`).
@@ -183,8 +223,10 @@ cleanup uses this; the largest cluster is normally the Horizon install itself.
 | Created on | Tables |
 | --- | ---: |
 | 2022-04-11 | 924 |
-| 2024-07-29 | 4 |
-| 2026-10-17 | 1 |
+| 2026-10-22 | 12 |
+| 2024-07-29 | 3 |
+| 2026-12-01 | 1 |
+| 2026-11-25 | 1 |
 | 2026-09-08 | 1 |
 | 2026-08-31 | 1 |
 
