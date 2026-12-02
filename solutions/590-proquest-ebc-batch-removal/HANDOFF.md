@@ -1,8 +1,8 @@
 # Handoff: ProQuest EBC batch removal
 
-**State as of 2026-12-01: the delete is done and verified, and the report has
-been produced.** Only the clean-up (step 5) is left, after the requester signs
-off. The job was handed from the maintainer to the cataloger on 2026-11-25.
+**State as of 2026-12-01: the job is complete.** The delete is done and
+verified, the report has been produced, and the clean-up (step 5) has been run:
+the five job tables were dropped and a check confirmed none remain. The job was handed from the maintainer to the cataloger on 2026-11-25.
 Placeholders follow [`CLAUDE.md`](../../CLAUDE.md#never-publish-real-site-identifiers):
 `CATALOGER` is the account that created the batch, `HZUSER` your Horizon login,
 `LOC` the location code, and `ILSSERVER`/`ILSDB` the database. **The real
@@ -36,6 +36,7 @@ Central record: `bib#`, the EBC number from the `035`, and the `590`s.
 | 1c re-run | `bibs` **0** |
 | 4a: after the delete | EBC 035 + ProQuest 590: **254,218** · EBC 035 only: **1** · ProQuest 590 but no EBC: **49,472**. Exactly as expected: 2,470 fewer, nothing else changed. |
 | 4b: the final report | **254,219** rows saved to `excel reports\ebc-remaining-records.csv` (local, not committed). |
+| Step 5: clean-up | The delete list and the four `_bak_` tables were dropped and committed on 2026-12-01. A check afterwards found no `PQ_EBC_20261026` objects left. |
 
 **The step-3 warning ("filter has never excluded anything")** is expected. The
 creating account is a replacement account, first used in September 2026, and
@@ -55,9 +56,9 @@ has nothing to exclude. The delete is still exactly what was asked for.
 
 ## Next steps
 
-Steps 1–4 are **done** (see the table above). They are kept as the record of
-how the job was run, and as the pattern for any follow-up run on another
-`-CreateDate`. Only step 5 is open.
+All five steps are **done** (step 5 on 2026-12-01). They are kept as the
+record of how the job was run, and as the pattern for any follow-up run on
+another `-CreateDate`.
 
 ### 1. Cataloger sign-off on the review list
 
